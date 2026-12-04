@@ -166,8 +166,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center top;   /* keep the top of the head visible */
     border-radius: 50%;
-    object-position: center 10%; 
 }
 
 .pf-float {
@@ -227,7 +227,15 @@
     width: max-content;
     animation: pf-scroll 40s linear infinite;
 }
-.carousel-wrapper:hover .carousel-track { animation-play-state: paused; }
+/* pause on hover only on real mouse devices (on phones a tap "sticks" as hover and freezes it) */
+@media (hover: hover) and (pointer: fine) {
+    .carousel-wrapper:hover .carousel-track { animation-play-state: paused; }
+}
+.carousel-track {
+    will-change: transform;
+    -webkit-animation: pf-scroll 40s linear infinite;
+}
+@-webkit-keyframes pf-scroll { to { -webkit-transform: translateX(-50%); transform: translateX(-50%); } }
 @keyframes pf-scroll { to { transform: translateX(-50%); } }
 
 .card-link {
@@ -239,7 +247,9 @@
 
 .cool-card {
     width: 270px;
-    height: 300px !important;
+    height: 330px;            /* same height for every card */
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--pf-line);
     border-radius: var(--pf-radius);
     background: var(--pf-surface);
@@ -269,19 +279,38 @@
 }
 .card-link:hover .cool-card-img img { transform: scale(1.08); }
 
-.cool-card .card-body { padding: 18px 20px 20px; }
+.cool-card-img { flex-shrink: 0; }
+
+.cool-card .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 20px;
+}
 .cool-card h5 {
     font-size: 1.02rem;
     font-weight: 700;
+    line-height: 1.35;
     margin-bottom: 6px;
     color: var(--pf-ink);
+    /* max 2 lines, always reserves 2 lines of space */
+    min-height: calc(1.35em * 2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 .cool-card p {
     font-size: .88rem;
     color: var(--pf-muted);
     margin-bottom: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 .cool-card-more {
+    margin-top: auto;         /* "Open" always sits at the bottom */
     font-size: .85rem;
     font-weight: 600;
     color: var(--pf-a2);
@@ -335,10 +364,33 @@
 }
 @media (max-width: 575.98px) {
     .pf-float { display: none; }
-    .cool-card { width: 230px; }
+    .cool-card { width: 230px; height: 320px; }
     .pf-connect-box { padding: 28px 24px; text-align: center; justify-content: center; }
 }
 
+/* phones often have "reduce motion" / battery saver on: keep the carousel moving, just slower */
 @media (prefers-reduced-motion: reduce) {
-    .carousel-track, .pf-photo-ring, .pf-float, .pf-dot { animation: none; }
+    .pf-photo-ring, .pf-float, .pf-dot { animation: none; }
+    .carousel-track { animation-duration: 60s; }
 }
+
+@media (max-width: 575.98px) {
+    .carousel-track { animation-duration: 30s; }
+    .carousel-wrapper {
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+                mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    }
+}
+
+/* ===== Equal-height cards (extra safety) ===== */
+.carousel-track .card-link { display: flex; }
+.carousel-track .cool-card {
+    height: 330px !important;
+    display: flex;
+    flex-direction: column;
+}
+.carousel-track .cool-card .card-body { flex: 1; overflow: hidden; }
+
+/* body.css sets a light-blue page background: neutralise it on the homepage */
+body { background-color: #f8fafc; }
+.pf { flex: 1; width: 100%; }
