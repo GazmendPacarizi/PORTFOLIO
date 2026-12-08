@@ -1,0 +1,297 @@
+
+/* ==============================
+   GENERAL
+================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary: #1769aa;
+    --primary-dark: #104c80;
+    --secondary: #eaf3fb;
+    --background: #f4f7fb;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+}
+
+/* ==============================
+   NAVBAR
+================================= */
+
+.navbar {
+    background-color: #102b46;
+    padding: 18px 0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.navbar-brand {
+    color: var(--white);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.navbar-brand:hover {
+    color: var(--white);
+}
+
+.navbar-brand span {
+    color: #48a9ee;
+}
+
+.navbar-text {
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+/* ==============================
+   PAGE HEADER
+================================= */
+
+.container-fluid.mt-5 h1 {
+    font-size: 34px;
+    font-weight: 800;
+    color: #102b46;
+    margin-bottom: 12px;
+}
+
+.container-fluid.mt-5 > .text-center p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.header-line {
+    width: 65px;
+    height: 4px;
+    background: var(--primary);
+    border-radius: 10px;
+    margin: 20px auto 0;
+}
+
+/* ==============================
+   CARD LAYOUT
+================================= */
+
+.row > [class*="col-"] {
+    display: flex;
+}
+
+.card {
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--white);
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(15, 42, 70, 0.05);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(15, 42, 70, 0.10);
+}
+
+.card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #102b46;
+    padding: 22px 15px 16px;
+    margin: 0;
+}
+
+/* ==============================
+   CARD IMAGES
+================================= */
+
+.card-img-top {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    padding: 10px 20px;
+    background-color: #f8fafc;
+    border-top: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+/* ==============================
+   CARD BODY
+================================= */
+
+.card-body {
+    padding: 25px;
+}
+
+.card-body label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 7px;
+}
+
+.card-body input {
+    width: 100%;
+    height: 42px;
+    padding: 8px 12px;
+    margin-bottom: 17px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    background-color: #ffffff;
+    color: var(--text);
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.card-body input:hover {
+    border-color: #94a3b8;
+}
+
+.card-body input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.12);
+}
+
+/* ==============================
+   CALCULATE BUTTON
+================================= */
+
+.card-body button {
+    width: 100%;
+    min-height: 45px;
+    margin: 8px 0 20px;
+    border: none;
+    border-radius: 7px;
+    background-color: var(--primary);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.card-body button:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.card-body button:active {
+    transform: scale(0.98);
+}
+
+/* ==============================
+   CALCULATION RESULTS
+================================= */
+
+.results {
+    padding: 18px;
+    margin-top: 5px;
+    background-color: #f0f6fc;
+    border: 1px solid #dbeafe;
+    border-radius: 9px;
+}
+
+.results h6 {
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.results label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #334155;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ==============================
+   FOOTER
+================================= */
+
+footer {
+    margin-top: 50px;
+    padding: 25px 15px;
+    background-color: #102b46;
+    text-align: center;
+}
+
+footer p {
+    color: #cbd5e1;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+    .container-fluid.mt-5 {
+        margin-top: 35px !important;
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .container-fluid.mt-5 h1 {
+        font-size: 27px;
+    }
+
+    .navbar {
+        padding: 15px 0;
+    }
+
+    .navbar-brand {
+        font-size: 18px;
+    }
+
+    .navbar-text {
+        font-size: 11px;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .card:hover {
+        transform: none;
+    }
+
+    footer {
+        margin-top: 25px;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .navbar-text {
+        display: none;
+    }
+
+    .container-fluid.mt-5 h1 {
+        font-size: 23px;
+    }
+
+    .card-body {
+        padding: 16px;
+    }
+}
