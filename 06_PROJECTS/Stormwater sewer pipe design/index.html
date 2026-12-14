@@ -3,35 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Llogaritje Hidraulike të kanalizimit atmosferik</title>
+<title>Dimensionimi hidraulik i kanalizimit atmosferik | GazCalc Studio</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/index.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
 <link rel="stylesheet" href="stili.css">
-
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container mt-4">
+<!-- Koka -->
+<header class="app-header">
+    <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <div class="app-eyebrow">GazCalc Studio · Hidraulikë urbane</div>
+            <h1 class="app-title">Dimensionimi hidraulik i kanalizimit atmosferik</h1>
+            <div class="app-method">
+                <span><i class="bi bi-cloud-rain"></i> Metoda racionale: Q = C · i · A</span>
+                <span><i class="bi bi-moisture"></i> Manning, gyp plot: D = (Q·n / 0.312·√S)<sup>3/8</sup></span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-light" onclick="shtoSegment()"><i class="bi bi-plus-lg"></i> Shto segment</button>
+            <button class="btn btn-warning" onclick="saveToPDF()"><i class="bi bi-file-earmark-pdf"></i> Ruaj në PDF</button>
+        </div>
+    </div>
+</header>
 
-    <button class="btn btn-secondary mb-3" onclick="shtoSegment()">+ Shto Segment</button>
+<main class="container-xl py-4">
 
-    <div id="container-segmente"></div>
+    <!-- Segmentet -->
+    <section class="mb-4">
+        <div class="section-title">
+            <i class="bi bi-diagram-3"></i> Segmentet e rrjetit
+            <span class="section-hint">Segmentet llogariten sipas renditjes; "Merr nga segmenti paraprak" mbledh prurjen nga segmenti sipër.</span>
+        </div>
+        <div id="container-segmente"></div>
+        <button class="btn btn-outline-primary w-100 btn-add" onclick="shtoSegment()">
+            <i class="bi bi-plus-circle"></i> Shto segment të ri
+        </button>
+    </section>
+
+    <!-- Përmbledhja -->
+    <section class="mb-4">
+        <div class="section-title"><i class="bi bi-table"></i> Përmbledhja e rezultateve</div>
+        <div class="card panel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 tabela-permbledhese">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Segmenti</th>
+                            <th class="text-end">A (ha)</th>
+                            <th class="text-end">C</th>
+                            <th class="text-end">S (%)</th>
+                            <th class="text-end">Q (m³/s)</th>
+                            <th class="text-end">D<sub>min</sub> (mm)</th>
+                            <th class="text-end">DN (mm)</th>
+                            <th class="text-end">V (m/s)</th>
+                            <th>Statusi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-permbledhese"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 
     <!-- Grafikët -->
-    <div class="container mt-5">
-        <canvas id="grafikuQ"></canvas>
-        <canvas id="grafikuV"></canvas>
-    </div>
+    <section class="mb-4">
+        <div class="section-title"><i class="bi bi-graph-up"></i> Grafikët</div>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card panel p-3">
+                    <div class="chart-box"><canvas id="grafikuQ"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card panel p-3">
+                    <div class="chart-box"><canvas id="grafikuV"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <div class="container mt-4 mb-5 text-center">
-        <button class="btn btn-danger" onclick="saveToPDF()">Ruaj në PDF</button>
-    </div>
+</main>
 
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<footer class="app-footer">
+    <div class="container-xl d-flex flex-wrap justify-content-between gap-2">
+        <span>© GazCalc Studio · Gazmend Paçarizi</span>
+        <span>Kufijtë e shpejtësisë: 0.5 – 3.0 m/s · Rezultatet janë orientuese dhe duhen verifikuar nga projektuesi.</span>
+    </div>
+</footer>
+
 <script src="llogaritjet.js"></script>
 <script src="grafiket.js"></script>
 <script src="RuajPDF.js"></script>

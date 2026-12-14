@@ -1,31 +1,207 @@
-.segment-card{
-    background:#f8f9fa;
-    border-radius:10px;
-    padding:20px;
-    margin-bottom:25px;
-    box-shadow:0 3px 10px rgba(0,0,0,0.08);
-}
-.rezultat-box{
-    margin-top:15px;
-    padding:15px;
-    border-radius:8px;
-    border:2px solid #198754;
-    background:#e9f7ef;
+:root {
+    --navy: #0f2a44;
+    --navy-2: #1d4f7a;
+    --accent: #1f6fb2;
+    --ok: #198754;
+    --err: #c0392b;
+    --bg: #f2f4f7;
+    --line: #e3e7ed;
+    --muted: #6b7785;
 }
 
-.rezultat-ok{
-    border:2px solid #198754 !important;
-    background:#e9f7ef;
+body {
+    background: var(--bg);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1b2633;
 }
 
-.rezultat-error{
-    border:2px solid #dc3545 !important;
-    background:#fdeaea;
-    animation: blinkBorder 1s infinite;
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Koka ---------- */
+.app-header {
+    background: linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff;
+    padding: 28px 0 24px;
+    border-bottom: 4px solid #f0b429;
+}
+.app-eyebrow {
+    font-size: .75rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .7;
+}
+.app-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 4px 0 10px;
+}
+.app-method {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: .82rem;
+}
+.app-method span {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 6px;
+    padding: 4px 10px;
 }
 
-@keyframes blinkBorder {
-    0% { box-shadow: 0 0 5px #dc3545; }
-    50% { box-shadow: 0 0 20px #dc3545; }
-    100% { box-shadow: 0 0 5px #dc3545; }
+/* ---------- Seksionet ---------- */
+.section-title {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--navy);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.section-hint {
+    font-weight: 400;
+    font-size: .8rem;
+    color: var(--muted);
+}
+.panel {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+}
+
+/* ---------- Kartela e segmentit ---------- */
+.segment-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid #aab4c0;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+    transition: border-color .2s;
+}
+.segment-card.is-ok    { border-left-color: var(--ok); }
+.segment-card.is-error { border-left-color: var(--err); }
+
+.segment-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+}
+.segment-nr {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 600;
+    font-size: .85rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.segment-head .segmenti {
+    max-width: 220px;
+    font-weight: 600;
+}
+.segment-body { padding: 16px; }
+
+.grup-titull {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.form-label {
+    font-size: .8rem;
+    color: #44505e;
+    margin-bottom: 4px;
+}
+.input-group-text {
+    font-size: .8rem;
+    color: var(--muted);
+    background: #f6f8fa;
+}
+
+.btn-add {
+    border-style: dashed;
+    padding: 12px;
+}
+
+/* ---------- Rezultatet ---------- */
+.rezultat-box {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+}
+.metric {
+    background: #f7f9fb;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    height: 100%;
+}
+.metric-label {
+    font-size: .72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+.metric-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+}
+.metric-value small {
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-left: 2px;
+}
+.metric.kryesor { background: #eaf2fa; border-color: #c9dcee; }
+.metric.ok      { background: #e9f6ef; border-color: #bfe3cf; }
+.metric.ok .metric-value  { color: var(--ok); }
+.metric.err     { background: #fbecea; border-color: #f0c7c1; }
+.metric.err .metric-value { color: var(--err); }
+
+.verdikt {
+    margin-top: 12px;
+    font-size: .88rem;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+.verdikt.ok  { background: #e9f6ef; color: #146c43; }
+.verdikt.err { background: #fbecea; color: #9c2a1e; }
+
+.mesazh:empty { display: none; }
+.mesazh { margin-top: 12px; }
+
+/* ---------- Tabela ---------- */
+.tabela-permbledhese th {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    background: #f7f9fb;
+    white-space: nowrap;
+}
+.tabela-permbledhese td { font-variant-numeric: tabular-nums; }
+
+/* ---------- Grafikët ---------- */
+.chart-box {
+    position: relative;
+    height: 320px;
+}
+
+/* ---------- Fundi ---------- */
+.app-footer {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: .8rem;
+    padding: 16px 0;
 }
