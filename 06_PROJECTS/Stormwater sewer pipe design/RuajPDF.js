@@ -14,12 +14,12 @@ function saveToPDF() {
     // Përgatitja e të dhënave për tabelë
     let rows = [];
     for (let i = 0; i < segmentLabels.length; i++) {
-        let Q = prurjetData[i] || 0;
-        let V = shpejtesiData[i] || 0;
+        let Q = prurjetData[i];
+        let V = shpejtesiData[i];
         rows.push([
             segmentLabels[i],
-            Q.toFixed(3),
-            V.toFixed(2)
+            Q != null ? Q.toFixed(3) : "-",
+            V != null ? V.toFixed(2) : "-"
         ]);
     }
 
@@ -38,8 +38,10 @@ function saveToPDF() {
     doc.text("Rezultatet e detajuara:", 14, y);
 
     y += 6;
-    document.querySelectorAll(".rezultat-box").forEach((box, idx) => {
-        if (!box.classList.contains("d-none")) {
+    document.querySelectorAll("#container-segmente .segment-card").forEach((kartela, idx) => {
+        let box = kartela.querySelector(".rezultat-box");
+        if (box && !box.classList.contains("d-none")) {
+            if (y > 270) { doc.addPage(); y = 20; }
             let text = box.innerText.replace(/\n/g, " ");
             doc.setFontSize(10);
             let splitText = doc.splitTextToSize(`${segmentLabels[idx]}: ${text}`, 180);

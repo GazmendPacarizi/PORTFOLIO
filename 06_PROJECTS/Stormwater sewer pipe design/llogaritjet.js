@@ -1,16 +1,51 @@
+// ===============================
+// Të dhënat globale (përdoren nga grafiket.js dhe RuajPDF.js)
+// Renditja ndjek gjithmonë renditjen e kartelave në faqe.
+// ===============================
+let segmentLabels = [];   // emrat e segmenteve
+let prurjetData = [];     // prurja totale (m³/s) për çdo segment
+let shpejtesiData = [];   // shpejtësia (m/s) për çdo segment
+
+// Rezultatet ruhen sipas ID-së së segmentit, jo sipas emrit
+const rezultatet = {};    // { id: { Q, V, Q_segment, prevQ } }
+
+let numeruesSegmenteve = 0;
+
+function merrKartelat() {
+    return Array.from(document.querySelectorAll("#container-segmente .segment-card"));
+}
+
+function emriSegmentit(kartela, index) {
+    let emri = kartela.querySelector(".segmenti").value.trim();
+    return emri || ("S" + (index + 1));
+}
+
+// Rindërton vargjet globale nga renditja aktuale e kartelave dhe rifreskon grafikët
+function sinkronizoTeDhenat() {
+    let kartelat = merrKartelat();
+    segmentLabels = kartelat.map((k, i) => emriSegmentit(k, i));
+    prurjetData = kartelat.map(k => {
+        let r = rezultatet[k.dataset.id];
+        return r ? r.Q : null;
+    });
+    shpejtesiData = kartelat.map(k => {
+        let r = rezultatet[k.dataset.id];
+        return r ? r.V : null;
+    });
+    perditesoGrafiket();
+}
 
 function shtoSegment() {
-    let id = Date.now();
-    let segmentName = "S" + (segmentLabels.length + 1);
-    segmentLabels.push(segmentName);
+    let id = Date.now() + "-" + (numeruesSegmenteve++);
+    let numri = merrKartelat().length + 1;
 
     let html = `
-    <div class="segment-card" id="segment-${id}">
-        
+    <div class="segment-card" id="segment-${id}" data-id="${id}">
+
         <div class="row g-3">
             <div class="col-md-2">
                 <label class="form-label">Segmenti</label>
-                <input type="text" class="form-control segmenti" placeholder="Emri i segmentit">
+                <input type="text" class="form-control segmenti" placeholder="S${numri}">
             </div>
 
             <div class="col-md-2">
@@ -46,7 +81,7 @@ function shtoSegment() {
                     <option value="0.015">Beton</option>
                 </select>
             </div>
-            
+
             <div class="col-md-2">
                 <label class="form-label">Opsion Prurje</label>
                 <select class="form-select prurjeOpsion">
@@ -57,8 +92,8 @@ function shtoSegment() {
         </div>
 
         <div class="text-center mt-3">
-            <button class="btn btn-secondary" onclick="llogarit(${id})">Llogarit</button>
-            <button class="btn btn-danger" onclick="fshiSegment(${id})">Fshi</button>
+            <button class="btn btn-secondary" onclick="llogarit('${id}')">Llogarit</button>
+            <button class="btn btn-danger" onclick="fshiSegment('${id}')">Fshi</button>
         </div>
 
         <div class="rezultat-box d-none" id="rez-${id}"></div>
@@ -69,40 +104,40 @@ function shtoSegment() {
     document.getElementById("container-segmente")
         .insertAdjacentHTML("beforeend", html);
 
-    // ===============================
-    // Event listener për ndryshimin e emrit të segmentit
-    // ===============================
-    let segmentInput = document.querySelector(`#segment-${id} .segmenti`);
-    segmentInput.addEventListener("input", function() {
-        let newName = segmentInput.value.trim();
-        if (!newName) return;
+    // Ndryshimi i emrit rifreskon menjëherë etiketat e grafikëve
+    let kartela = document.getElementById(`segment-${id}`);
+    kartela.querySelector(".segmenti").addEventListener("input", sinkronizoTeDhenat);
 
-        // Gjej indeksin e segmentit sipas ID-së
-        let segmentBox = document.getElementById(`segment-${id}`);
-        let oldName = segmentBox.dataset.segmentName;
-
-        if (oldName) {
-            let index = segmentLabels.indexOf(oldName);
-            if (index !== -1) {
-                segmentLabels[index] = newName;
-                // Rifresko grafikun
-                grafikuQ.data.labels = segmentLabels;
-                grafikuV.data.labels = segmentLabels;
-                grafikuQ.update();
-                grafikuV.update();
-            }
-        }
-
-        // Ruaj emrin e ri në dataset për këtë segment
-        segmentBox.dataset.segmentName = newName;
-    });
+    sinkronizoTeDhenat();
 }
 
-let prurjetData = [];
-let segmentLabels = []; // ruan emrat e segmenteve sipas renditjes
+// Diametri i përvetësuar sipas materialit
+function diametriPervetesuar(D, materialText) {
+    const HDPE = [200, 250, 315, 355, 400, 450, 500, 630, 800, 1000];
+    const BETON = [250, 300, 400, 500, 600, 800, 1000];
 
-function llogarit(id) {
+    if (materialText.includes("HDPE")) {
+        let d = HDPE.find(x => D * 1000 <= x);
+        return d
+            ? { tekst: `Diametri i përvetësuar është ${d} mm`, mm: d }
+            : { tekst: "Nuk ka diametër optimal për PE.", mm: null };
+    }
+    if (materialText.includes("Beton")) {
+        let d = BETON.find(x => D * 1000 <= x);
+        return d
+            ? { tekst: `Diametri i përvetësuar është DN${d} (${d} mm)`, mm: d }
+            : { tekst: "Nuk ka diametër optimal për gypa betoni.", mm: null };
+    }
+    return { tekst: "Lloji i gypit nuk është i njohur", mm: null };
+}
+
+// heshtur = true kur rillogaritet automatikisht (pa alert)
+function llogarit(id, heshtur = false) {
     let segment = document.getElementById("segment-" + id);
+    if (!segment) return false;
+
+    let kartelat = merrKartelat();
+    let index = kartelat.indexOf(segment);
 
     let opsion = segment.querySelector(".prurjeOpsion").value;
     let materialText = segment.querySelector(".n").selectedOptions[0].text;
@@ -114,78 +149,59 @@ function llogarit(id) {
     let A = parseFloat(segment.querySelector(".siperfaqja").value);
 
     if (isNaN(i) || isNaN(A) || isNaN(S)) {
-        alert("Plotëso të gjitha fushat!");
-        return;
+        if (!heshtur) alert("Plotëso të gjitha fushat!");
+        return false;
+    }
+    if (S <= 0) {
+        if (!heshtur) alert("Pjerrtësia duhet të jetë më e madhe se 0!");
+        return false;
     }
 
-    // Prurja e segmentit aktual
-    let Q_segment = C * i * A;     
-    let Q_segment_m3 = Q_segment / 1000;
+    // Prurja e segmentit aktual (racionale): Q = C · i · A  [l/s] → m³/s
+    let Q_segment_m3 = (C * i * A) / 1000;
 
-    let Q_m3;
-    let segmentName = segment.querySelector(".segmenti").value.trim();
-    let index = segmentLabels.indexOf(segmentName);
-
+    // Prurja nga segmenti paraprak
     let prevQ = 0;
-    if (opsion === "fromPrev" && index > 0) {
-        prevQ = prurjetData[index - 1] || 0;
-        Q_m3 = prevQ + Q_segment_m3;
-    } else {
-        Q_m3 = Q_segment_m3;
+    let emriParaprak = "";
+    if (opsion === "fromPrev") {
+        if (index <= 0) {
+            if (!heshtur) alert("Ky është segmenti i parë – nuk ka segment paraprak. Prurja paraprake merret 0.");
+        } else {
+            let kartelaParaprake = kartelat[index - 1];
+            let rPrev = rezultatet[kartelaParaprake.dataset.id];
+            emriParaprak = emriSegmentit(kartelaParaprake, index - 1);
+            if (!rPrev) {
+                if (!heshtur) alert(`Llogarit fillimisht segmentin paraprak (${emriParaprak})!`);
+                return false;
+            }
+            prevQ = rPrev.Q;
+        }
     }
 
-    // Ruaj prurjen e këtij segmenti
-    prurjetData[index] = Q_m3;
+    let Q_m3 = prevQ + Q_segment_m3;
 
-    // Manning dhe diametri minimal
-    let D = Math.pow(((Q_m3 * n) / (0.312 * Math.sqrt(S))), 3 / 8);
+    // Manning (gyp plot) – diametri minimal
+    let D = Math.pow((Q_m3 * n) / (0.312 * Math.sqrt(S)), 3 / 8);
     let D_mm = D * 1000;
 
-    // Diametri i adoptuar sipas materialit
-    let Dp = "";
-    if (materialText.includes("HDPE")) {
-        if (D <= 0.2) Dp = "Diametri i përvetësuar është 200 mm";
-        else if (D <= 0.25) Dp = "Diametri i përvetësuar është 250 mm";
-        else if (D <= 0.315) Dp = "Diametri i përvetësuar është 315 mm";
-        else if (D <= 0.355) Dp = "Diametri i përvetësuar është 355 mm";
-        else if (D <= 0.4) Dp = "Diametri i përvetësuar është 400 mm";
-        else if (D <= 0.45) Dp = "Diametri i përvetësuar është 450 mm";
-        else if (D <= 0.5) Dp = "Diametri i përvetësuar është 500 mm";
-        else if (D <= 0.63) Dp = "Diametri i përvetësuar është 630 mm";
-        else if (D <= 0.8) Dp = "Diametri i përvetësuar është 800 mm";
-        else if (D <= 1.0) Dp = "Diametri i përvetësuar është 1000 mm";
-        else Dp = "Nuk ka diametër optimal për PE.";
-    } else if (materialText.includes("Beton")) {
-        if (D <= 0.25) Dp = "Diametri i përvetësuar është DN250 (250 mm)";
-        else if (D <= 0.3) Dp = "Diametri i përvetësuar është DN300 (300 mm)";
-        else if (D <= 0.4) Dp = "Diametri i përvetësuar është DN400 (400 mm)";
-        else if (D <= 0.5) Dp = "Diametri i përvetësuar është DN500 (500 mm)";
-        else if (D <= 0.6) Dp = "Diametri i përvetësuar është DN600 (600 mm)";
-        else if (D <= 0.8) Dp = "Diametri i përvetësuar është DN800 (800 mm)";
-        else if (D <= 1.0) Dp = "Diametri i përvetësuar është DN1000 (1000 mm)";
-        else Dp = "Nuk ka diametër optimal për gypa betoni.";
-    } else {
-        Dp = "Lloji i gypit nuk është i njohur";
-    }
+    let dp = diametriPervetesuar(D, materialText);
+    let Dp_value = dp.mm ? dp.mm / 1000 : D;
 
     // Shpejtësia reale
-    let match = Dp.match(/\d+/);
-    let Dp_value = match ? parseFloat(match[0]) / 1000 : D;
     let area = Math.PI * Math.pow(Dp_value, 2) / 4;
     let V = Q_m3 / area;
+
+    rezultatet[id] = { Q: Q_m3, V: V, Q_segment: Q_segment_m3, prevQ: prevQ };
 
     // Shfaq rezultatet
     let rezultat = document.getElementById("rez-" + id);
     rezultat.classList.remove("d-none", "rezultat-ok", "rezultat-error");
-    if (V < 0.5) rezultat.classList.add("rezultat-error");
-    else rezultat.classList.add("rezultat-ok");
+    rezultat.classList.add(V >= 0.5 && V <= 3 ? "rezultat-ok" : "rezultat-error");
 
     let rezultatHTML = "";
-
-    // Nëse opsioni është "fromPrev", shfaq edhe prurjen e mëparshme dhe prurjen empirike
     if (opsion === "fromPrev" && index > 0) {
         rezultatHTML += `
-            <p><strong>Prurja nga segmenti ${index} është:</strong> ${prevQ.toFixed(3)} m³/s</p>
+            <p><strong>Prurja nga segmenti paraprak (${emriParaprak}) është:</strong> ${prevQ.toFixed(3)} m³/s</p>
             <p><strong>Prurja empirike e segmentit aktual është:</strong> ${Q_segment_m3.toFixed(3)} m³/s</p>
         `;
     }
@@ -193,33 +209,51 @@ function llogarit(id) {
     rezultatHTML += `
         <p><strong>Prurja totale e llogaritur është:</strong> ${Q_m3.toFixed(3)} m³/s</p>
         <p><strong>Diametri minimal është:</strong> ${D_mm.toFixed(0)} mm</p>
-        <p><strong>${Dp}</strong></p>
+        <p><strong>${dp.tekst}</strong></p>
         <p><strong>Shpejtësia reale është:</strong> ${V.toFixed(2)} m/s</p>
-        <p>${V >= 0.5 && V <= 3 
+        <p>${V >= 0.5 && V <= 3
             ? "✅ Shpejtësia është brenda kufijve të pranueshëm."
-            : "⚠️ Shpejtësia është jashtë kufijve të pranueshëm."}
+            : "⚠️ Shpejtësia është jashtë kufijve të pranueshëm (0.5 – 3 m/s)."}
         </p>
     `;
-
     rezultat.innerHTML = rezultatHTML;
 
-    // Përditëso grafiket
-    perditesoGrafiket(segmentName, Q_m3, V);
+    // Segmentet pasuese që marrin prurjen nga ky segment rillogariten automatikisht
+    if (index + 1 < kartelat.length) {
+        let tjetri = kartelat[index + 1];
+        if (rezultatet[tjetri.dataset.id] && tjetri.querySelector(".prurjeOpsion").value === "fromPrev") {
+            llogarit(tjetri.dataset.id, true);
+        }
+    }
+
+    sinkronizoTeDhenat();
+    return true;
 }
 
+function fshiSegment(id) {
+    let kartela = document.getElementById("segment-" + id);
+    if (!kartela) return;
 
+    let kartelat = merrKartelat();
+    let index = kartelat.indexOf(kartela);
+    let tjetri = kartelat[index + 1];
 
+    kartela.remove();
+    delete rezultatet[id];
 
+    // Segmenti pasues tani ka segment tjetër paraprak – rillogarite
+    if (tjetri && rezultatet[tjetri.dataset.id]) {
+        if (!llogarit(tjetri.dataset.id, true)) {
+            delete rezultatet[tjetri.dataset.id];
+            document.getElementById("rez-" + tjetri.dataset.id).classList.add("d-none");
+        }
+    }
 
-function fshiSegment(id){
-    document.getElementById("segment-"+id).remove();
+    sinkronizoTeDhenat();
 }
 
-
-
-// krijon segmentin e parë automatikisht
-shtoSegment();
-
-window.onload = function() {
+// Krijon segmentin e parë pasi faqja të jetë ngarkuar
+document.addEventListener("DOMContentLoaded", function () {
     inicializoGrafiket();
-};
+    shtoSegment();
+});
